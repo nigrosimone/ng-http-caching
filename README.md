@@ -1088,6 +1088,37 @@ export class AppComponent {
 }
 ```
 
+## Migrating from @ngneat/cashew
+
+The `ng-http-caching/cashew` entry point has the same API of [@ngneat/cashew](https://www.npmjs.com/package/@ngneat/cashew),
+built on top of `NgHttpCachingService`. In most of the applications you only change the import path:
+
+```diff
+- import { provideHttpCache, withHttpCacheInterceptor, withCache } from '@ngneat/cashew';
++ import { provideHttpCache, withHttpCacheInterceptor, withCache } from 'ng-http-caching/cashew';
+```
+
+```ts
+bootstrapApplication(AppComponent, {
+  providers: [
+    provideHttpClient(withInterceptors([withHttpCacheInterceptor()])),
+    provideHttpCache(),
+  ]
+});
+```
+
+Supported: `provideHttpCache`, `withConfig`, `withLocalStorage`, `withSessionStorage`,
+`withHttpCacheInterceptor`, `withCache` (with all its options), `CacheBucket`, `HttpCacheManager`
+(`get`, `has`, `set`, `delete`, `clear`, `validate`), `KeySerializer`, `HttpCacheGuard` and `requestDataChanged`.
+Not supported: custom `TTLManager` and `HttpCacheStorage`.
+
+Differences with cashew:
+
+- a key lives in one storage only, so the same key can't be in memory and in `localStorage` at the same time;
+- `delete()` and `clear()` also stop the requests in flight from writing a response asked before them.
+
+`provideHttpCache` doesn't register the class interceptor of `provideNgHttpCaching`, so don't use both.
+
 ## Limitations
 
 `NgHttpCaching` is a TTL cache with request deduplication, **not** a full implementation of

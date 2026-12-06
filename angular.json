@@ -30,7 +30,7 @@
             "tsConfig": "projects/ng-http-caching/tsconfig.spec.json",
             "runner": "vitest",
             "setupFiles": ["projects/ng-http-caching/src/test-setup.ts"],
-            "include": ["**/*.spec.ts", "../ng-simple-state/**/*.spec.ts"],
+            "include": ["**/*.spec.ts", "../ng-simple-state/**/*.spec.ts", "../cashew/**/*.spec.ts"],
             "coverageReporters": ["html", "lcovonly", "text-summary"]
           }
         },

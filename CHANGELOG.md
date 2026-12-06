@@ -1,5 +1,13 @@
 # Changelog
 
+## [22.6.1](https://github.com/nigrosimone/ng-http-caching/compare/v22.6.0...v22.6.1) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+- **cashew:** keep the cache versions of a browser storage across a page reload ([7142ea7](https://github.com/nigrosimone/ng-http-caching/commit/7142ea7cf3ab786a99c51433a22fe95e813ccc70))
+
+**Full Changelog**: https://github.com/nigrosimone/ng-http-caching/compare/v22.6.0...v22.6.1
+
 ## [22.6.0](https://github.com/nigrosimone/ng-http-caching/compare/v22.5.1...v22.6.0) (2026-12-06)
 
 ### 🚀 Features

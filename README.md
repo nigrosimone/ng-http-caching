@@ -1119,6 +1119,8 @@ Differences with cashew:
 
 `provideHttpCache` doesn't register the class interceptor of `provideNgHttpCaching`, so don't use both.
 
+More details on the migration, and how it was tested, in [this article](https://dev.to/nigrosimone/ngneatcashew-is-abandoned-migrate-to-ng-http-caching-by-changing-one-import-2ijo).
+
 ## Limitations
 
 `NgHttpCaching` is a TTL cache with request deduplication, **not** a full implementation of

@@ -1,5 +1,17 @@
 # Changelog
 
+## [22.6.0](https://github.com/nigrosimone/ng-http-caching/compare/v22.5.1...v22.6.0) (2026-12-06)
+
+### 🚀 Features
+
+- add ng-http-caching/cashew, a drop-in replacement for @ngneat/cashew ([cc3951f](https://github.com/nigrosimone/ng-http-caching/commit/cc3951fc3501ede1f100da230ca38ce80b46f460))
+
+### 💄 Style
+
+- format angular.json ([a6c7e22](https://github.com/nigrosimone/ng-http-caching/commit/a6c7e224a2567a25c2cb0f60d4821389d62e409d))
+
+**Full Changelog**: https://github.com/nigrosimone/ng-http-caching/compare/v22.5.1...v22.6.0
+
 ## [22.5.1](https://github.com/nigrosimone/ng-http-caching/compare/v22.5.0...v22.5.1) (2026-11-14)
 
 ### 🐛 Bug Fixes

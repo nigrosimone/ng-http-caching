@@ -204,6 +204,18 @@ describe('ng-http-caching/cashew', () => {
     ctrl.expectOne('/a').flush({});
   });
 
+  it('keeps a versioned entry of localStorage across a page reload', async () => {
+    const context = () => withCache({ storage: 'localStorage', version: '1' });
+    const first = setup(provideHttpCache(withLocalStorage()));
+    first.http.get('/a', { context: context() }).subscribe();
+    first.ctrl.expectOne('/a').flush({ a: 1 });
+    TestBed.resetTestingModule();
+
+    const { http, ctrl } = setup(provideHttpCache(withLocalStorage()));
+    expect(await firstValueFrom(http.get('/a', { context: context() }))).toEqual({ a: 1 });
+    ctrl.verify();
+  });
+
   it('refetches when clearCachePredicate says so', () => {
     const { http, ctrl } = setup();
     const context = () => withCache({ key: 'list', clearCachePredicate: requestDataChanged });

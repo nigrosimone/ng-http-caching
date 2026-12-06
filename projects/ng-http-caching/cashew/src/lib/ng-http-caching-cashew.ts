@@ -35,6 +35,7 @@ import {
   NgHttpCachingService,
   NgHttpCachingSessionStorage,
   NgHttpCachingStorageInterface,
+  getWebStorage,
   ngHttpCachingInterceptor,
 } from 'ng-http-caching';
 
@@ -128,6 +129,49 @@ export function requestDataChanged(
 const CACHE_STORAGES = new InjectionToken<CacheStorageStrategy[]>('CACHE_STORAGES');
 const CACHE_DEFAULT_STORAGE = new InjectionToken<CacheStorageStrategy>('CACHE_DEFAULT_STORAGE');
 
+const VERSIONS_KEY = 'NgHttpCachingCashew::versions';
+
+/**
+ * The cache versions of a browser storage, kept into the same storage as its entries:
+ * otherwise after a page reload every version would look changed.
+ */
+class StorageVersions extends Map<string, string> {
+  constructor(private readonly storage: Storage) {
+    super();
+    try {
+      const saved = JSON.parse(storage.getItem(VERSIONS_KEY) ?? '{}') as Record<string, string>;
+      Object.entries(saved).forEach(([key, version]) => super.set(key, version));
+    } catch {
+      // unreadable: start over
+    }
+  }
+
+  override set(key: string, value: string): this {
+    super.set(key, value);
+    this.save();
+    return this;
+  }
+
+  override delete(key: string): boolean {
+    const deleted = super.delete(key);
+    this.save();
+    return deleted;
+  }
+
+  override clear(): void {
+    super.clear();
+    this.save();
+  }
+
+  private save(): void {
+    try {
+      this.storage.setItem(VERSIONS_KEY, JSON.stringify(Object.fromEntries(this)));
+    } catch {
+      // storage full: the versions stay in memory for this page
+    }
+  }
+}
+
 /**
  * One store per storage strategy, seen by `NgHttpCachingService` as a single store.
  * A new entry goes where its request asks (`withCache({ storage })`), a rewrite of an
@@ -135,18 +179,31 @@ const CACHE_DEFAULT_STORAGE = new InjectionToken<CacheStorageStrategy>('CACHE_DE
  */
 class CacheStorages implements NgHttpCachingStorageInterface {
   private readonly stores = new Map<CacheStorageStrategy, NgHttpCachingStorageInterface>();
+  private readonly versions = new Map<CacheStorageStrategy, Map<string, string>>();
 
   constructor(
     strategies: CacheStorageStrategy[],
     private readonly defaultStrategy: CacheStorageStrategy = 'memory',
   ) {
     this.stores.set('memory', new NgHttpCachingMemoryStorage());
+    this.versions.set('memory', new Map());
     if (strategies.includes('localStorage')) {
       this.stores.set('localStorage', new NgHttpCachingLocalStorage());
+      this.versions.set('localStorage', new StorageVersions(getWebStorage('localStorage')));
     }
     if (strategies.includes('sessionStorage')) {
       this.stores.set('sessionStorage', new NgHttpCachingSessionStorage());
+      this.versions.set('sessionStorage', new StorageVersions(getWebStorage('sessionStorage')));
     }
+  }
+
+  getVersions(strategy?: CacheStorageStrategy): Map<string, string> {
+    this.getStorage(strategy);
+    return this.versions.get(strategy ?? this.defaultStrategy) ?? this.versions.get('memory')!;
+  }
+
+  clearVersions(): void {
+    this.versions.forEach((versions) => versions.clear());
   }
 
   getStorage(strategy: CacheStorageStrategy = this.defaultStrategy): NgHttpCachingStorageInterface {
@@ -234,7 +291,6 @@ export class HttpCacheManager {
   private readonly config = inject(HTTP_CACHE_CONFIG);
   private readonly service = inject(NgHttpCachingService);
   private readonly guard = inject(HttpCacheGuard);
-  private readonly versions = new Map<string, string>();
   private readonly requests = new Map<string, HttpRequest<any>>();
 
   private get storages(): CacheStorages {
@@ -296,7 +352,7 @@ export class HttpCacheManager {
       this.requests.delete(key);
     }
     if (deleteVersions) {
-      this.versions.delete(key);
+      this.storages.getVersions(strategy).delete(key);
     }
   }
 
@@ -308,10 +364,10 @@ export class HttpCacheManager {
       const keys: string[] = [];
       this.storages.getStorage(strategy).forEach((_, key) => keys.push(key));
       this.service.clearCacheByKeys(keys);
-      this.versions.clear();
+      this.storages.getVersions(strategy).clear();
     } else {
       this.service.clearCache();
-      this.versions.clear();
+      this.storages.clearVersions();
       this.requests.clear();
     }
   }
@@ -320,8 +376,8 @@ export class HttpCacheManager {
     return this.requests;
   }
 
-  _getVersions(): Map<string, string> {
-    return this.versions;
+  _getVersions(strategy?: CacheStorageStrategy): Map<string, string> {
+    return this.storages.getVersions(strategy);
   }
 
   _isCacheable(canActivate: boolean, cache: boolean): boolean {
@@ -395,7 +451,7 @@ const httpCacheInterceptor: HttpInterceptorFn = (request, next) => {
   } = context;
 
   if (version) {
-    const versions = httpCacheManager._getVersions();
+    const versions = httpCacheManager._getVersions(storage);
     if (versions.get(key) !== version) {
       httpCacheManager.delete(key, { strategy: storage });
     }

@@ -28,7 +28,7 @@ export class AppComponent implements OnInit {
   private readonly ngHttpCachingService = inject(NgHttpCachingService);
   private readonly http = inject(HttpClient);
 
-  public readonly url = model('https://my-json-server.typicode.com/typicode/demo/db');
+  public readonly url = model('https://jsonplaceholder.typicode.com/todos/1');
   public readonly key = model('GET@' + this.url());
   public readonly tag = model('');
   public readonly regex = model('');

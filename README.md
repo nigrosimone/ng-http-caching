@@ -634,7 +634,7 @@ All those headers are removed before send the request to the backend.
 If you have choose the `DISALLOW_ALL` cache strategy, you can mark specific request as cacheable by adding the header `X-NG-HTTP-CACHING-ALLOW-CACHE`, eg.:
 
 ```ts
-this.http.get('https://my-json-server.typicode.com/typicode/demo/db', {
+this.http.get('https://jsonplaceholder.typicode.com/todos', {
   headers: {
     [NgHttpCachingHeaders.ALLOW_CACHE]: '1',
   }
@@ -646,7 +646,7 @@ this.http.get('https://my-json-server.typicode.com/typicode/demo/db', {
 You can disallow specific request by add the header `X-NG-HTTP-CACHING-DISALLOW-CACHE`, eg.:
 
 ```ts
-this.http.get('https://my-json-server.typicode.com/typicode/demo/db', {
+this.http.get('https://jsonplaceholder.typicode.com/todos', {
   headers: { 
     [NgHttpCachingHeaders.DISALLOW_CACHE]: '1',
   }
@@ -660,7 +660,7 @@ You can set specific lifetime for request by add the header `X-NG-HTTP-CACHING-L
 `0` means "never expire", while a blank value is ignored and the configured `lifetime` is used.
 
 ```ts
-this.http.get('https://my-json-server.typicode.com/typicode/demo/db', {
+this.http.get('https://jsonplaceholder.typicode.com/todos', {
   headers: {
     [NgHttpCachingHeaders.LIFETIME]: (1000 * 60 * 60 * 24 * 365).toString(), // one year
   }
@@ -673,7 +673,7 @@ You can tag multiple request by adding special header `X-NG-HTTP-CACHING-TAG` wi
 using `NgHttpCachingService.clearCacheByTag(tag: string)` for delete all the tagged request. Eg.:
 
 ```ts
-this.http.get('https://my-json-server.typicode.com/typicode/demo/db?id=1', {
+this.http.get('https://jsonplaceholder.typicode.com/todos?id=1', {
   headers: {
     [NgHttpCachingHeaders.TAG]: 'foo',
   }
@@ -714,7 +714,7 @@ const context = withNgHttpCachingContext({
     console.log('context:isValid', entry);
   }
 });
-this.http.get('https://my-json-server.typicode.com/typicode/demo/db?id=1', { context }).subscribe(e => console.log(e));
+this.http.get('https://jsonplaceholder.typicode.com/todos?id=1', { context }).subscribe(e => console.log(e));
 ```
 
 The context is read from the request being served, so the overrides keep working with a
@@ -908,7 +908,7 @@ export class AppComponent {
   constructor() {
     // This request will never cache.
     // Note: all the "special" headers in NgHttpCachingHeaders are removed before send the request to the backend.
-    this.http.get('https://my-json-server.typicode.com/typicode/demo/db', {
+    this.http.get('https://jsonplaceholder.typicode.com/todos', {
       headers: {
         [NgHttpCachingHeaders.DISALLOW_CACHE]: '1',
       }
@@ -937,7 +937,7 @@ export class AppComponent {
   constructor() {
     // This request will expire from 365 days.
     // Note: all the "special" headers in NgHttpCachingHeaders are removed before send the request to the backend.
-    this.http.get('https://my-json-server.typicode.com/typicode/demo/db', {
+    this.http.get('https://jsonplaceholder.typicode.com/todos', {
       headers: {
         [NgHttpCachingHeaders.LIFETIME]: (1000 * 60 * 60 * 24 * 365).toString(),
       }
@@ -966,7 +966,7 @@ export class AppComponent {
   constructor() {
     // This request is marked as cacheable (this is necessary only if cache strategy is DISALLOW_ALL)
     // Note: all the "special" headers in NgHttpCachingHeaders are removed before send the request to the backend.
-    this.http.get('https://my-json-server.typicode.com/typicode/demo/db', {
+    this.http.get('https://jsonplaceholder.typicode.com/todos', {
       headers: {
         [NgHttpCachingHeaders.ALLOW_CACHE]: '1',
       }
@@ -1066,7 +1066,7 @@ export class AppComponent {
   constructor() {
     // This request is tagged with "foo" keyword. You can tag multiple requests with the same tag and 
     // using NgHttpCachingService.clearCacheByTag("foo") for delete all the tagged request.
-    this.http.get('https://my-json-server.typicode.com/typicode/demo/db?id=1', {
+    this.http.get('https://jsonplaceholder.typicode.com/todos?id=1', {
       headers: {
         [NgHttpCachingHeaders.TAG]: 'foo',
       }
@@ -1074,7 +1074,7 @@ export class AppComponent {
 
     // This request is also tagged with "foo" keyword, and has another tag "baz".
     // You can add multiple tags comma separated.
-    this.http.get('https://my-json-server.typicode.com/typicode/demo/db?id=2', {
+    this.http.get('https://jsonplaceholder.typicode.com/todos?id=2', {
       headers: {
         [NgHttpCachingHeaders.TAG]: 'foo,baz',
       }

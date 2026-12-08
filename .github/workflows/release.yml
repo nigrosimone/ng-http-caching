@@ -125,6 +125,10 @@ jobs:
       - name: Build the library
         run: npm run build "$LIB"
 
+      - name: Check the minimum supported Angular
+        # a newer Angular API would break the package for consumers on the declared minimum
+        run: npm run check:min-angular
+
       - name: Build the demo app
         run: npm run build "$LIB-demo"
 

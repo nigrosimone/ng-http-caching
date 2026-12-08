@@ -24,6 +24,16 @@ Rendering on the server too? [`NgSsrCaching`](https://www.npmjs.com/package/ng-s
 ✅ ETag and Last-Modified conditional revalidation<br>
 ✅ Server side rendering (SSR) safe<br>
 
+## Minimum Angular per entry point
+
+| Entry point                       | Minimum Angular |
+| --------------------------------- | --------------- |
+| `ng-http-caching`                 | 15.0.0          |
+| `ng-http-caching/cashew`          | 18.0.0          |
+| `ng-http-caching/ng-simple-state` | 19.0.0          |
+
+The secondary entry points need `"moduleResolution": "bundler"` in `tsconfig.json`, that is the default for new projects from Angular 18.
+
 ## Get Started
 
 *Step 1*: install `ng-http-caching`

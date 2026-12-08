@@ -72,3 +72,24 @@ npm run release:notes -- --version 23.0.1
 `publish.bat` still performs the same steps from a local machine (npm login, patch bump, build,
 publish) for the cases where the workflow cannot be used. It does not generate any changelog or
 GitHub release.
+
+## Minimum supported Angular
+
+The workspace builds with the latest Angular, but the package supports older ones. The main entry
+point supports the minimum in the `@angular/core` and `@angular/common` peer dependencies of
+`projects/ng-http-caching/package.json`. The secondary entry points have their own minimum, in
+`ENTRIES` of [`check-min-angular.mjs`](scripts/check-min-angular.mjs) and in the README.
+`npm run check:min-angular` (after `npm run build ng-http-caching`) packs `dist/ng-http-caching`
+and, for each entry point, installs it with exactly its minimum Angular in a temporary folder.
+Then it checks:
+
+- **runtime**: the Angular linker of that version links the bundles, esbuild bundles the entry
+  point against that Angular, and Node loads it;
+- **types**: `ngc` of that version, without `skipLibCheck` and with the `moduleResolution` of a
+  new project of that version, compiles the entry's fixture in
+  [`min-angular/`](scripts/min-angular). Its `@ts-expect-error` lines prove that the library types
+  are really checked.
+
+It runs in CI and in the release workflow, before publishing, so a change that uses a newer
+Angular API stops the release instead of breaking consumers on older Angular. A new public API goes
+into the fixture of its entry point. To drop an old Angular, raise the minimum in a new major.

@@ -327,6 +327,24 @@ describe('ng-http-caching/cashew', () => {
     expect(manager.has('/A')).toBe(true);
   });
 
+  it('delivers a cache hit synchronously', () => {
+    const { http, ctrl } = setup();
+    http.get('/a', { context: withCache() }).subscribe();
+    ctrl.expectOne('/a').flush({ a: 1 });
+
+    let body: unknown;
+    http.get('/a', { context: withCache() }).subscribe((res) => (body = res));
+    expect(body).toEqual({ a: 1 });
+  });
+
+  it('caches parallel requests with a version', () => {
+    const { http, ctrl, manager } = setup();
+    const urls = ['/a', '/b', '/c'];
+    urls.forEach((url) => http.get(url, { context: withCache({ version: 'v1' }) }).subscribe());
+    urls.forEach((url) => ctrl.expectOne(url).flush({}));
+    expect(urls.filter((url) => manager.has(url))).toEqual(urls);
+  });
+
   it('does not register the class interceptor of ng-http-caching', () => {
     setup();
     expect(TestBed.inject(HTTP_INTERCEPTORS, [])).toEqual([]);

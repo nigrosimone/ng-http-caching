@@ -23,7 +23,7 @@ import {
   makeEnvironmentProviders,
   runInInjectionContext,
 } from '@angular/core';
-import { EMPTY, Observable } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import {
   NG_HTTP_CACHING_CONFIG,
   NG_HTTP_CACHING_CONTEXT,
@@ -473,8 +473,17 @@ const httpCacheInterceptor: HttpInterceptorFn = (request, next) => {
   bucket?.add(key);
 
   const cacheRequest = httpCacheManager._toCacheRequest(request, key, ttl, storage);
-  if (mode === 'stateManagement' && inject(NgHttpCachingService).getFromCache(cacheRequest)) {
+  const service = inject(NgHttpCachingService);
+  if (mode === 'stateManagement' && service.getFromCache(cacheRequest)) {
     return returnSource;
+  }
+  // like cashew, a hit is delivered synchronously: the core interceptor does it async
+  if (service.isCacheable(cacheRequest)) {
+    const hit = service.getFromCacheWithState(cacheRequest);
+    // a stale one is left to the core, that also refreshes it
+    if (hit && !hit.stale) {
+      return of(hit.response.clone());
+    }
   }
   return ngHttpCachingInterceptor(cacheRequest, next);
 };

@@ -1,5 +1,23 @@
 # Changelog
 
+## [22.6.2](https://github.com/nigrosimone/ng-http-caching/compare/v22.6.1...v22.6.2) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+- **cashew:** deliver a cache hit synchronously ([94876ed](https://github.com/nigrosimone/ng-http-caching/commit/94876edf0018b9348d3b83ef4b9dec5ad022afce))
+- clear or invalidate by key only outdates the request in flight for that key ([41985e8](https://github.com/nigrosimone/ng-http-caching/commit/41985e8373276400e9a56ca972f31f4d6737e61d))
+
+### 📝 Documentation
+
+- replace the dead my-json-server url with jsonplaceholder ([a007fc1](https://github.com/nigrosimone/ng-http-caching/commit/a007fc1a26cb74aaf5076691171a44d92a4ff662))
+- link the cashew migration article ([34c0be5](https://github.com/nigrosimone/ng-http-caching/commit/34c0be50ca7277d2d81d29119ccf1b0f6fda49b1))
+
+### 🤖 CI
+
+- check the built package against the minimum supported Angular of each entry point ([e39174f](https://github.com/nigrosimone/ng-http-caching/commit/e39174f6c5f4c7761aa20a08ca7655cdcccc7513))
+
+**Full Changelog**: https://github.com/nigrosimone/ng-http-caching/compare/v22.6.1...v22.6.2
+
 ## [22.6.1](https://github.com/nigrosimone/ng-http-caching/compare/v22.6.0...v22.6.1) (2026-12-06)
 
 ### 🐛 Bug Fixes

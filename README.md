@@ -777,6 +777,7 @@ export class NgHttpCachingService {
    * Clear the cache.
    * Like every `clearCache*` and `invalidateCache*` method, it also covers the requests
    * in flight: a response asked before the call is delivered but not cached.
+   * `clearCacheByKey` and `invalidateCacheByKey` cover only the request for that key.
    */
   clearCache(): void;
 
@@ -1125,7 +1126,7 @@ Not supported: custom `TTLManager` and `HttpCacheStorage`.
 Differences with cashew:
 
 - a key lives in one storage only, so the same key can't be in memory and in `localStorage` at the same time;
-- `delete()` and `clear()` also stop the requests in flight from writing a response asked before them.
+- `delete()` and `clear()` also stop the requests in flight from writing a response asked before them (`delete()` only those of the deleted keys).
 
 `provideHttpCache` doesn't register the class interceptor of `provideNgHttpCaching`, so don't use both.
 

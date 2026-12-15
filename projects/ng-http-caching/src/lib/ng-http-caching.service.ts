@@ -719,6 +719,7 @@ export class NgHttpCachingService implements OnDestroy {
    * Clear the cache.
    * Like every public `clearCache*`/`invalidateCache*` method, it also covers the requests
    * in flight: their response was asked before the clear, so it isn't cached.
+   * The methods by single key cover only the request in flight for that key.
    */
   clearCache(): void {
     this.mutationEpoch++;
@@ -729,8 +730,18 @@ export class NgHttpCachingService implements OnDestroy {
    * Clear the cache by key
    */
   clearCacheByKey(key: string): boolean {
-    this.mutationEpoch++;
+    this.outdatePending(key);
     return this.evict(key);
+  }
+
+  /**
+   * Make outdated only the request in flight for this key, see `mutationEpoch`
+   */
+  private outdatePending(key: string): void {
+    const pending = this.queue.get(key);
+    if (pending) {
+      this.queueEpoch.set(pending, -1);
+    }
   }
 
   /**
@@ -795,7 +806,8 @@ export class NgHttpCachingService implements OnDestroy {
    * Mark the cache entry for the provided key as invalidated
    */
   invalidateCacheByKey(key: string): boolean {
-    return this.invalidateCacheByKeys([key]) > 0;
+    this.outdatePending(key);
+    return this.markInvalidated([key]) > 0;
   }
 
   /**

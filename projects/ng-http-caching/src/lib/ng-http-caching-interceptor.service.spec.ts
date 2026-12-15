@@ -630,6 +630,26 @@ describe('NgHttpCachingInterceptorService: behaviour through the interceptor', (
     expect(service.getFromCache(GET(url))).toBeUndefined();
   }, 2000);
 
+  for (const method of ['clearCacheByKey', 'invalidateCacheByKey'] as const) {
+    it(`${method}() should cover only the request in flight for that key`, async () => {
+      const { interceptor, service } = setup();
+      const backend = new CountingHandler(60);
+      const a = GET('https://angular.io/api/a');
+      const b = GET('https://angular.io/api/b');
+
+      const pending = [a, b].map((req) => firstValueFrom(interceptor.intercept(req, backend)));
+      await sleep(10);
+      service[method](service.getKey(a));
+
+      expect(service.getFromQueue(a)).toBeUndefined();
+      expect(service.getFromQueue(b)).toBeTruthy();
+      await Promise.all(pending);
+
+      expect(service.getFromCache(a)).toBeUndefined();
+      expect(service.getFromCache(b)).toBeTruthy();
+    }, 2000);
+  }
+
   it('the first consumer should not be able to poison the cached body', async () => {
     const { interceptor } = setup();
     const handler = new CountingHandler();

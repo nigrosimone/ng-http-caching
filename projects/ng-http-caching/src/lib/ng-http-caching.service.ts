@@ -21,6 +21,9 @@ import { NgHttpCachingStorageInterface } from './storage/ng-http-caching-storage
 import { NgHttpCachingMemoryStorage } from './storage/ng-http-caching-memory-storage';
 import { NgHttpCachingNgSimpleStateSentinel } from './storage/ng-http-caching-ng-simple-state-sentinel';
 
+/**
+ * The options that a single request can override, see `withNgHttpCachingContext()`.
+ */
 export type NgHttpCachingContext = Pick<
   NgHttpCachingConfig,
   | 'getKey'
@@ -39,8 +42,14 @@ export type NgHttpCachingContext = Pick<
  */
 export type NgHttpCachingResponseSerializer = <T>(body: T) => T;
 
+/**
+ * The `HttpContextToken` that carries the options of a single request.
+ */
 export const NG_HTTP_CACHING_CONTEXT = new HttpContextToken<NgHttpCachingContext>(() => ({}));
 
+/**
+ * Return an `HttpContext` with the options of a single request, eg.: `http.get(url, { context: withNgHttpCachingContext({ isCacheable: () => false }) })`.
+ */
 export const withNgHttpCachingContext = (
   value: NgHttpCachingContext,
   context: HttpContext = new HttpContext(),
@@ -48,6 +57,10 @@ export const withNgHttpCachingContext = (
 
 const MAX_AGE = /max-age\s*=\s*(\d+)/;
 
+/**
+ * Read `Cache-Control` and `Expires` of a response: `false` when it is not cacheable, the lifetime
+ * in milliseconds when `max-age` gives one, `true` otherwise.
+ */
 export const checkCacheHeaders = (headers: HttpHeaders): boolean | number => {
   // check Cache-Control
   const cacheControlHeader = headers.get('cache-control');
@@ -145,6 +158,9 @@ const isPlainObjectOrArray = (value: unknown): boolean => {
   return proto === Object.prototype || proto === null;
 };
 
+/**
+ * A response in the cache store, with the request that made it.
+ */
 export interface NgHttpCachingEntry<K = any, T = any> {
   /**
    * URL
@@ -182,6 +198,9 @@ export interface NgHttpCachingEntry<K = any, T = any> {
   version: string;
 }
 
+/**
+ * What the service returns when a request is found into the cache.
+ */
 export interface NgHttpCachingCacheHit<T = any> {
   /**
    * The response kept into the cache.
@@ -194,10 +213,16 @@ export interface NgHttpCachingCacheHit<T = any> {
   stale: boolean;
 }
 
+/**
+ * The injection token of the config given to `provideNgHttpCaching()`.
+ */
 export const NG_HTTP_CACHING_CONFIG = new InjectionToken<NgHttpCachingConfig>(
   'ng-http-caching.config',
 );
 
+/**
+ * Which requests are cacheable, for the `cacheStrategy` config.
+ */
 export const NgHttpCachingStrategy = {
   /**
    * All request are cacheable if HTTP method is into `allowedMethod`
@@ -211,6 +236,9 @@ export const NgHttpCachingStrategy = {
 export type NgHttpCachingStrategy =
   (typeof NgHttpCachingStrategy)[keyof typeof NgHttpCachingStrategy];
 
+/**
+ * What a POST, PUT, PATCH or DELETE clears from the cache, for the `clearCacheOnMutation` config.
+ */
 export const NgHttpCachingMutationStrategy = {
   /**
    * No invalidation on mutation
@@ -232,6 +260,9 @@ export const NgHttpCachingMutationStrategy = {
 export type NgHttpCachingMutationStrategy =
   (typeof NgHttpCachingMutationStrategy)[keyof typeof NgHttpCachingMutationStrategy];
 
+/**
+ * What happens to the entries that a mutation invalidates, for the `mutationInvalidation` config.
+ */
 export const NgHttpCachingInvalidation = {
   /**
    * Invalidated entries are removed from the cache: the next request waits for the backend
@@ -246,6 +277,9 @@ export const NgHttpCachingInvalidation = {
 export type NgHttpCachingInvalidation =
   (typeof NgHttpCachingInvalidation)[keyof typeof NgHttpCachingInvalidation];
 
+/**
+ * The request headers that drive the cache for a single request. They are not sent to the backend.
+ */
 export const NgHttpCachingHeaders = {
   /**
    * Request is cacheable if HTTP method is into `allowedMethod`
@@ -267,6 +301,9 @@ export const NgHttpCachingHeaders = {
 };
 export type NgHttpCachingHeaders = (typeof NgHttpCachingHeaders)[keyof typeof NgHttpCachingHeaders];
 
+/**
+ * The names of all the request headers of this library.
+ */
 export const NgHttpCachingHeadersList = Object.values(NgHttpCachingHeaders);
 
 export const NG_HTTP_CACHING_SECOND_IN_MS = 1000;
@@ -277,6 +314,9 @@ export const NG_HTTP_CACHING_WEEK_IN_MS = NG_HTTP_CACHING_DAY_IN_MS * 7;
 export const NG_HTTP_CACHING_MONTH_IN_MS = NG_HTTP_CACHING_DAY_IN_MS * 30;
 export const NG_HTTP_CACHING_YEAR_IN_MS = NG_HTTP_CACHING_DAY_IN_MS * 365;
 
+/**
+ * The config of `provideNgHttpCaching()`, every option is optional.
+ */
 export interface NgHttpCachingConfig {
   /**
    * Set the cache store. You can implement your custom store by implement the `NgHttpCachingStorageInterface` interface, eg.:
@@ -427,6 +467,9 @@ export interface NgHttpCachingConfig {
   responseSerializer?: NgHttpCachingResponseSerializer;
 }
 
+/**
+ * The config with the options that always have a value.
+ */
 export interface NgHttpCachingDefaultConfig extends NgHttpCachingConfig {
   store: NgHttpCachingStorageInterface;
   lifetime: number;
@@ -440,6 +483,9 @@ export interface NgHttpCachingDefaultConfig extends NgHttpCachingConfig {
   mutationInvalidation: NgHttpCachingInvalidation;
 }
 
+/**
+ * The default config: memory store, lifetime of one hour, only GET and HEAD.
+ */
 export const NgHttpCachingConfigDefault: Readonly<NgHttpCachingDefaultConfig> = {
   // a getter, so that reading (or spreading) the defaults never hands out a
   // store instance shared between services

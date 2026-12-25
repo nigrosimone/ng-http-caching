@@ -1,8 +1,14 @@
 import { NgHttpCachingMemoryStorage } from './ng-http-caching-memory-storage';
 import { NgHttpCachingEntry } from '../ng-http-caching.service';
 
+/**
+ * The default name of the `BroadcastChannel` between the tabs.
+ */
 export const NG_HTTP_CACHING_BROADCAST_CHANNEL = 'ng-http-caching';
 
+/**
+ * The options of `withNgHttpCachingBroadcastStorage()`.
+ */
 export interface NgHttpCachingBroadcastStorageOptions {
   /**
    * Name of the `BroadcastChannel` the tabs talk on.

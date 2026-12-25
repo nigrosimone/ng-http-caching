@@ -1,7 +1,7 @@
 {
   "name": "ng-http-caching",
   "version": "22.6.2",
-  "description": "Cache for HTTP requests in Angular application.",
+  "description": "Cache Angular HttpClient requests: interceptor with lifetime, stale-while-revalidate, deduplication of parallel requests, ETag and localStorage.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nigrosimone/ng-http-caching.git"
@@ -17,7 +17,13 @@
     "header",
     "headers",
     "interact",
-    "configuration"
+    "configuration",
+    "caching",
+    "httpclient",
+    "stale-while-revalidate",
+    "deduplication",
+    "etag",
+    "localstorage"
   ],
   "author": "Simone Nigro <nigro.simone@gmail.com>",
   "license": "MIT",

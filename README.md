@@ -30,6 +30,20 @@ Rendering on the server too? [`NgSsrCaching`](https://www.npmjs.com/package/ng-s
 ✅ ETag and Last-Modified conditional revalidation<br>
 ✅ Server side rendering (SSR) safe<br>
 
+## When to use it
+
+Use it when:
+
+- the same GET is asked by more components or at every navigation, and the data can be some seconds or minutes old
+- you want to choose from Angular how long a response lives, and to clear it after a POST, PUT, PATCH or DELETE
+- the cache has to survive a page reload, with localStorage or sessionStorage
+
+Do not use it when:
+
+- the server already sends the right `Cache-Control` and it is enough for you: the browser cache does it without code
+- you want to cache the HTML that the server renders: use [`ng-ssr-caching`](https://www.npmjs.com/package/ng-ssr-caching)
+- the data must always be the last one, like a balance or the stock of a product: do not cache that request, see [`X-NG-HTTP-CACHING-DISALLOW-CACHE`](#headers)
+
 ## Minimum Angular per entry point
 
 | Entry point                       | Minimum Angular |

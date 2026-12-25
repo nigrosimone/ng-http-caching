@@ -11,6 +11,9 @@ import {
   NgHttpCachingNgSimpleStateSentinel,
 } from './storage/ng-http-caching-ng-simple-state-sentinel';
 
+/**
+ * Provide the cache and its interceptor for the class based setup, with `withInterceptorsFromDi()`.
+ */
 export function provideNgHttpCaching(ngHttpCachingConfig?: NgHttpCachingConfig) {
   const providers: Provider[] = [
     NgHttpCachingService,

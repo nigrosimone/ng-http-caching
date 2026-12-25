@@ -2,6 +2,9 @@ import { NgHttpCachingStorageInterface } from './ng-http-caching-storage.interfa
 import { NgHttpCachingEntry } from '../ng-http-caching.service';
 import { HttpHeaders, HttpParams, HttpRequest, HttpResponse } from '@angular/common/http';
 
+/**
+ * The default prefix of the keys into localStorage and sessionStorage.
+ */
 export const NG_HTTP_CACHING_KEY_PREFIX = 'NgHttpCaching::';
 
 export interface NgHttpCachingStorageEntry {
@@ -14,6 +17,9 @@ export interface NgHttpCachingStorageEntry {
   version: string;
 }
 
+/**
+ * Turn a request into a string for the browser storage.
+ */
 export const serializeRequest = (req: HttpRequest<any>): string => {
   const request = req.clone(); // Make a clone, useful for doing destructive things
   return JSON.stringify({
@@ -44,6 +50,9 @@ const isBinary = (body: unknown): boolean =>
   body instanceof ArrayBuffer ||
   ArrayBuffer.isView(body);
 
+/**
+ * Turn a response into a string for the browser storage.
+ */
 export const serializeResponse = (res: HttpResponse<any>): string => {
   if (isBinary(res.body)) {
     throw new Error('A binary response body (Blob, ArrayBuffer) cannot be serialized');
@@ -64,6 +73,9 @@ export const serializeResponse = (res: HttpResponse<any>): string => {
   });
 };
 
+/**
+ * Read back a request written by `serializeRequest()`.
+ */
 export const deserializeRequest = <T = unknown>(req: string): HttpRequest<T> => {
   const request = JSON.parse(req);
   const headers = new HttpHeaders(request.headers);
@@ -81,6 +93,9 @@ export const deserializeRequest = <T = unknown>(req: string): HttpRequest<T> => 
   });
 };
 
+/**
+ * Read back a response written by `serializeResponse()`.
+ */
 export const deserializeResponse = <T = unknown>(res: string): HttpResponse<T> => {
   const response = JSON.parse(res);
   return new HttpResponse<T>({

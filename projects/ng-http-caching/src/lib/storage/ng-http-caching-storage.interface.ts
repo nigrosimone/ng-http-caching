@@ -1,5 +1,8 @@
 import { NgHttpCachingEntry } from '../ng-http-caching.service';
 
+/**
+ * What a custom store has to implement, see the `store` config.
+ */
 export interface NgHttpCachingStorageInterface {
   /**
    * The number of cached entries.

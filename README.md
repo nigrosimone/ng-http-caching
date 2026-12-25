@@ -1,4 +1,10 @@
-# NgHttpCaching [![NPM version](https://img.shields.io/npm/v/ng-http-caching.svg)](https://www.npmjs.com/package/ng-http-caching)
+# NgHttpCaching
+
+[![npm version](https://img.shields.io/npm/v/ng-http-caching)](https://www.npmjs.com/package/ng-http-caching)
+[![npm downloads](https://img.shields.io/npm/dm/ng-http-caching)](https://www.npmjs.com/package/ng-http-caching)
+[![Tests](https://github.com/nigrosimone/ng-http-caching/actions/workflows/node.js.yml/badge.svg?branch=main)](https://github.com/nigrosimone/ng-http-caching/actions/workflows/node.js.yml)
+[![Angular](https://img.shields.io/npm/dependency-version/ng-http-caching/peer/@angular/core?label=Angular)](https://angular.dev)
+[![License](https://img.shields.io/npm/l/ng-http-caching)](./LICENSE)
 
 Cache for HTTP requests in Angular application.
 
